@@ -1,7 +1,7 @@
 import os
 from dotenv import load_dotenv
-
 from openai import OpenAI
+import argparse
 
 #loading api key from env
 load_dotenv()
@@ -17,16 +17,25 @@ client = OpenAI(
     api_key=api_key,
 )
 
+# setting up argparser
+parser = argparse.ArgumentParser(description="Chatbot")
+parser.add_argument("user_prompt", type=str, help="User prompt")
+parser.add_argument("--verbose", action="store_true", help="Enable verbose output")
+args = parser.parse_args()
+# Now we can access `args.user_prompt`
+
+
 #sample responce
-user_input = "Hello, how are you?"
+messages = [
+    {
+        "role": "user",
+        "content": args.user_prompt,
+    }
+]
+
 responce = client.chat.completions.create(
     model="openrouter/free",
-    messages=[
-        {
-            "role": "user",
-            "content": user_input,
-        }
-    ],
+    messages=messages
 )
 
 #printing the responce
@@ -37,9 +46,13 @@ else:
     raise RuntimeError("Usage information not available in the response.")
 
 output = responce.choices[0].message.content
+def print_verbose():
+    if args.verbose:
+        print(f"User prompt: {messages}")
+        print(f"Prompt tokens: {prompt_tokens}")
+        print(f"Response tokens: {completion_tokens}")
+    print(f"Response: {output}")
 
-print(f"User Prompt: {user_input}")
-print(f"Prompt tokens: {prompt_tokens}")
-print(f"Response tokens: {completion_tokens}")
-print(f"Response: {output}")
+print_verbose()
+
 

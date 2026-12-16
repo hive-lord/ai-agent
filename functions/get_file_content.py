@@ -1,0 +1,31 @@
+import os
+def get_file_content(working_directory: str, file_path: str) -> str:
+    working_directory_abs: str = os.path.abspath(working_directory)
+    target_dir :str = os.path.normpath(os.path.join(working_directory_abs, file_path))
+
+    def is_allowed_file() -> tuple[str | None, bool]:
+        try:
+            if os.path.commonpath(working_directory_abs,target_dir) == working_directory_abs:
+                return None, True
+        except Exception:
+            pass
+        return f'Error: Cannot read "{file_path}" as it is outside the permitted working directory'
+
+    error, valid = is_allowed_file()
+    if not valid:
+        return error
+
+    def is_file_there() -> tuple[str | None, bool ]:
+        try:
+            if os.path.isfile(target_dir):
+                return None, True
+        except Exception:
+            pass
+        return f'Error: File not found or is not a regular file: "{file_path}"', False
+
+    error, valid = is_file_there()
+    if not valid:
+        return error
+
+    
+

@@ -1,5 +1,6 @@
-#imports
+# imports
 import os
+
 
 def get_files_info(working_directory: str, directory: str = ".") -> str:
     # Get the absolute paths for the working directory and target directory.
@@ -13,7 +14,10 @@ def get_files_info(working_directory: str, directory: str = ".") -> str:
                 return None, True
         except Exception:
             pass
-        return f'Error: Cannot list "{directory}" as it is outside the permitted working directory', False
+        return (
+            f'Error: Cannot list "{directory}" as it is outside the permitted working directory',
+            False,
+        )
 
     # Return early if the target is outside the working directory.
     error, valid = is_valid_target_dir(target_dir)
@@ -28,8 +32,6 @@ def get_files_info(working_directory: str, directory: str = ".") -> str:
         except Exception:
             pass
         return f'Error: "{directory}" is not a directory', False
-
-    
 
     # Check that the permitted target is a directory.
     error, valid = is_valid_dir(target_dir)

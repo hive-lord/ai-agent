@@ -1,7 +1,10 @@
+import json
 import os
 from dotenv import load_dotenv
 from openai import OpenAI
 import argparse
+from prompts import system_prompt
+from call_functions import available_functions
 
 #loading api key from env
 load_dotenv()
@@ -15,6 +18,7 @@ if not api_key:
 client = OpenAI(
     base_url="https://openrouter.ai/api/v1",
     api_key=api_key,
+    tools=available_functions
 )
 
 # setting up argparser
@@ -27,15 +31,14 @@ args = parser.parse_args()
 
 #sample responce
 messages = [
-    {
-        "role": "user",
-        "content": args.user_prompt,
-    }
+    {"role": "system", "content": system_prompt},
+    {"role": "user", "content": args.user_prompt},
 ]
 
 responce = client.chat.completions.create(
     model="openrouter/free",
-    messages=messages
+    messages=messages,
+    temperature=0,
 )
 
 #printing the responce
@@ -45,13 +48,17 @@ if responce.usage is not None:
 else:
     raise RuntimeError("Usage information not available in the response.")
 
-output = responce.choices[0].message.content
+output = responce.choices[0].message
 def print_verbose():
     if args.verbose:
         print(f"User prompt: {messages}")
         print(f"Prompt tokens: {prompt_tokens}")
         print(f"Response tokens: {completion_tokens}")
-    print(f"Response: {output}")
+    if output.tool_calls:
+        for tool_call in output.tool_calls:
+            function_args = json.loads(tool_call.function.arguments or "{}")
+            print(f"Calling function: {tool_call.function.name}({function_args})")
+    print(f"Response: {output.content}")
 
 print_verbose()
 

@@ -2,16 +2,16 @@ import os
 from config import MAX_CHARS
 
 def get_file_content(working_directory: str, file_path: str) -> str:
-    working_directory_abs: str = os.path.abspath(working_directory)
-    target_file :str = os.path.normpath(os.path.join(working_directory_abs, file_path))
+    working_directory_abs: str = os.path.realpath(working_directory)
+    target_file :str = os.path.realpath(os.path.join(working_directory_abs, file_path))
 
     def is_allowed_file() -> tuple[str | None, bool]:
         try:
-            if os.path.commonpath(working_directory_abs,target_file) == working_directory_abs:
+            if os.path.commonpath([working_directory_abs,target_file]) == working_directory_abs:
                 return None, True
         except Exception:
             pass
-        return f'Error: Cannot read "{file_path}" as it is outside the permitted working directory'
+        return f'Error: Cannot read "{file_path}" as it is outside the permitted working directory', False
 
     error, valid = is_allowed_file()
     if not valid:
@@ -31,8 +31,11 @@ def get_file_content(working_directory: str, file_path: str) -> str:
 
     try:
         with open(target_file, "r") as f:
-            return f.read(MAX_CHARS)
+            output = f.read(MAX_CHARS)
+            if f.read(1):
+                output += f'[...File "{file_path}" truncated at {MAX_CHARS} characters]'
+            return output
     except Exception as exc:
-        return str(exc)
+        return "Error: " + str(exc)
 
 

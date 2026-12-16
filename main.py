@@ -4,7 +4,7 @@ from dotenv import load_dotenv
 from openai import OpenAI
 import argparse
 from prompts import system_prompt
-from call_functions import available_functions
+from call_function import available_functions
 
 #loading api key from env
 load_dotenv()
@@ -18,7 +18,6 @@ if not api_key:
 client = OpenAI(
     base_url="https://openrouter.ai/api/v1",
     api_key=api_key,
-    tools=available_functions
 )
 
 # setting up argparser
@@ -38,7 +37,7 @@ messages = [
 responce = client.chat.completions.create(
     model="openrouter/free",
     messages=messages,
-    temperature=0,
+    tools=available_functions,
 )
 
 #printing the responce
@@ -50,16 +49,20 @@ else:
 
 output = responce.choices[0].message
 def print_verbose():
-    if args.verbose:
-        print(f"User prompt: {messages}")
-        print(f"Prompt tokens: {prompt_tokens}")
-        print(f"Response tokens: {completion_tokens}")
+    print(f"User prompt: {messages}")
+    print(f"Prompt tokens: {prompt_tokens}")
+    print(f"Response tokens: {completion_tokens}")
+
+
+def print_response():
     if output.tool_calls:
         for tool_call in output.tool_calls:
             function_args = json.loads(tool_call.function.arguments or "{}")
             print(f"Calling function: {tool_call.function.name}({function_args})")
     print(f"Response: {output.content}")
 
-print_verbose()
+if args.verbose:
+    print_verbose()
+print_response()
 
 

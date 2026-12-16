@@ -1,11 +1,13 @@
 import os
+from config import MAX_CHARS
+
 def get_file_content(working_directory: str, file_path: str) -> str:
     working_directory_abs: str = os.path.abspath(working_directory)
-    target_dir :str = os.path.normpath(os.path.join(working_directory_abs, file_path))
+    target_file :str = os.path.normpath(os.path.join(working_directory_abs, file_path))
 
     def is_allowed_file() -> tuple[str | None, bool]:
         try:
-            if os.path.commonpath(working_directory_abs,target_dir) == working_directory_abs:
+            if os.path.commonpath(working_directory_abs,target_file) == working_directory_abs:
                 return None, True
         except Exception:
             pass
@@ -17,7 +19,7 @@ def get_file_content(working_directory: str, file_path: str) -> str:
 
     def is_file_there() -> tuple[str | None, bool ]:
         try:
-            if os.path.isfile(target_dir):
+            if os.path.isfile(target_file):
                 return None, True
         except Exception:
             pass
@@ -27,5 +29,10 @@ def get_file_content(working_directory: str, file_path: str) -> str:
     if not valid:
         return error
 
-    
+    try:
+        with open(target_file, "r") as f:
+            return f.read(MAX_CHARS)
+    except Exception as exc:
+        return str(exc)
+
 

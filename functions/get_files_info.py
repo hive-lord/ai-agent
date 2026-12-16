@@ -7,28 +7,39 @@ def get_files_info(working_directory: str, directory: str = ".") -> str:
     target_dir: str = os.path.normpath(os.path.join(working_dir_abs, directory))
 
     # Check whether the target is inside the working directory.
-    def is_valid_target_dir(path: str = target_dir) -> bool:
+    def is_valid_target_dir(path: str) -> tuple[str | None, bool]:
         try:
-            return os.path.commonpath([working_dir_abs, path]) == working_dir_abs
+            if os.path.commonpath([working_dir_abs, path]) == working_dir_abs:
+                return None, True
         except Exception:
-            return False
+            pass
+        return f'Error: Cannot list "{directory}" as it is outside the permitted working directory', False
+
+    error, valid = is_valid_target_dir(target_dir)
+    if not valid:
+        return error
 
     # Check whether the target path is a directory.
-    def is_valid_dir(path: str = target_dir) -> bool:
+    def is_valid_dir(path: str) -> tuple[str | None, bool]:
         try:
-            return os.path.isdir(path)
+            if os.path.isdir(path):
+                return None, True
         except Exception:
-            return False
+            pass
+        return f'Error: "{directory}" is not a directory', False
 
-    # Return an error if the target path is invalid.
-    def check_target_dir(path: str = target_dir) -> str:
-        if not is_valid_target_dir(path):
-            return f'Error: Cannot list "{directory}" as it is outside the permitted working directory'
-        if not is_valid_dir(path):
-            return f'Error: "{directory}" is not a directory'
-        return f'Success: "{directory}" is within the working directory'
-        
-
-
-    return check_target_dir()
     
+
+    error, valid = is_valid_dir(target_dir)
+    if not valid:
+        return error
+
+    def list_directory(path: str) -> str:
+        ls: list[str] = os.listdir(path)
+        output = ""
+        for i in ls:
+            entry_path = os.path.join(path, i)
+            output += f"- {i}: file_size={os.path.getsize(entry_path)} bytes, is_dir={os.path.isdir(entry_path)}\n"
+        return output
+
+    return list_directory(target_dir)

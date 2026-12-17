@@ -19,3 +19,7 @@ cheatsheet.md
 .aws/
 .codex/
 .agents/
+
+#ide
+.vscode
+.idea

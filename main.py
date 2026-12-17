@@ -9,7 +9,7 @@ from call_function import available_functions, call_function
 #loading api key from env
 load_dotenv()
 
-#raising execption if api not there
+#raising exception if api not there
 api_key = os.environ.get("OPENROUTER_API_KEY")
 if not api_key:
     raise RuntimeError("api key not found")
@@ -20,7 +20,7 @@ client = OpenAI(
     api_key=api_key,
 )
 
-# setting up argparser
+# setting up argparse
 parser = argparse.ArgumentParser(description="Chatbot")
 parser.add_argument("user_prompt", type=str, help="User prompt")
 parser.add_argument("--verbose", action="store_true", help="Enable verbose output")
@@ -28,26 +28,26 @@ args = parser.parse_args()
 # Now we can access `args.user_prompt`
 
 
-#sample responce
+#sample response
 messages = [
     {"role": "system", "content": system_prompt},
     {"role": "user", "content": args.user_prompt},
 ]
 
-responce = client.chat.completions.create(
+response = client.chat.completions.create(
     model="openrouter/free",
     messages=messages,
     tools=available_functions,
 )
 
-#printing the responce
-if responce.usage is not None:
-    prompt_tokens = responce.usage.prompt_tokens
-    completion_tokens = responce.usage.completion_tokens
+#printing the response
+if response.usage is not None:
+    prompt_tokens = response.usage.prompt_tokens
+    completion_tokens = response.usage.completion_tokens
 else:
     raise RuntimeError("Usage information not available in the response.")
 
-output = responce.choices[0].message
+output = response.choices[0].message
 def print_verbose():
     print(f"User prompt: {messages}")
     print(f"Prompt tokens: {prompt_tokens}")

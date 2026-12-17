@@ -34,12 +34,18 @@ messages = [
     {"role": "system", "content": system_prompt},
     {"role": "user", "content": args.user_prompt},
 ]
+def ai_response(messages):
+    response = client.chat.completions.create(
+        model="openrouter/free",
+        messages=messages,
+        tools=available_functions,
+    )
+    return response
 
-response = client.chat.completions.create(
-    model="openrouter/free",
-    messages=messages,
-    tools=available_functions,
-)
+for _ in range(20):
+    response = ai_response(messages)
+    message = response.choices[0].message
+    messages.append(message)
 
 # printing the response
 if response.usage is not None:

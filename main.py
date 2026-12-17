@@ -4,7 +4,7 @@ from dotenv import load_dotenv
 from openai import OpenAI
 import argparse
 from prompts import system_prompt
-from call_function import available_functions
+from call_function import available_functions, call_function
 
 #loading api key from env
 load_dotenv()
@@ -58,7 +58,10 @@ def print_response():
     if output.tool_calls:
         for tool_call in output.tool_calls:
             function_args = json.loads(tool_call.function.arguments or "{}")
-            print(f"Calling function: {tool_call.function.name}({function_args})")
+            result_message = call_function(function_args)
+            if args.verbose:
+                print(f"-> {result_message['content']}")
+
     print(f"Response: {output.content}")
 
 if args.verbose:

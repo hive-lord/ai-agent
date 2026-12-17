@@ -30,10 +30,10 @@ def write_file(working_directory: str, file_path: str, content: str) -> str:
     os.makedirs(os.path.dirname(target_file), exist_ok=True)
 
     try:
-        with open(file_path, "w") as f:
+        with open(target_file, "w") as f:
             f.write(content)
     except Exception as exc:
         return "Error: " + str(exc)
-    finally:
-        return f'Successfully wrote to "{target_file}" ({len(content)} characters written)'
+
+    return f'Successfully wrote to "{target_file}" ({len(content)} characters written)'
     

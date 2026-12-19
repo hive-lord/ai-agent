@@ -51,17 +51,6 @@ def print_verbose(messages, prompt_tokens, output_tokens):
     print(f"Response tokens: {output_tokens}")
 
 
-def print_response(output, verbose):
-    if output.tool_calls:
-        for tool_call in output.tool_calls:
-            result_message = call_function(tool_call, verbose=verbose)
-            if not result_message["content"]:
-                raise Exception("No output from tool call")
-            if verbose:
-                print(f"-> {result_message['content']}")
-    print(f"Response: {output.content}")
-
-
 def main() -> None:
     args = parse_args()
     messages = [
@@ -72,12 +61,24 @@ def main() -> None:
     for _ in range(20):
         response = ai_response(client, messages)
         message = response.choices[0].message
+        output = response.choices[0].message
         messages.append(message)
-    prompt_tokens, output_tokens = count_tokens(response)
-    output = response.choices[0].message
-    if args.verbose:
-        print_verbose(messages, prompt_tokens, output_tokens)
-    print_response(output, args.verbose)
+        if output.tool_calls:
+            for tool_call in output.tool_calls:
+                result_message = call_function(tool_call, verbose=args.verbose)
+                if not result_message["content"]:
+                    raise Exception("No output from tool call")
+                if args.verbose:
+                    print(f"-> {result_message['content']}")
+                messages.append(result_message)
+        else:
+            prompt_tokens, output_tokens = count_tokens(response)
+            if args.verbose:
+                print_verbose(messages, prompt_tokens, output_tokens)
+            print(f"Response: {output.content}")
+            return
+
+    raise SystemExit("No final response after 20 iterations.")
 
 
 if __name__ == "__main__":

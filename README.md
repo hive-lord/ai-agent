@@ -4,24 +4,30 @@ AI Agent is a Python command-line coding agent powered by OpenRouter. It can lis
 
 ## Build timeline
 
-`+--` **First model request**<br>
-`|` I started with a Python script that printed a greeting, then got it to send a prompt to OpenRouter and print the answer. I added a calculator as the agent’s first project.<br>
-`|` [`4f1703b`](https://github.com/hive-lord/ai-agent/commit/4f1703b) · [`7aa853b`](https://github.com/hive-lord/ai-agent/commit/7aa853b) · [`c6260ec`](https://github.com/hive-lord/ai-agent/commit/c6260ec)<br>
-`|`<br>
-`+--` **Tools for working with code**<br>
-`|` I added file listing, reading, writing, and Python execution. Tool schemas let the model request those operations, and `call_function.py` runs them.<br>
-`|` [`0e439fb`](https://github.com/hive-lord/ai-agent/commit/0e439fb) · [`4ee699d`](https://github.com/hive-lord/ai-agent/commit/4ee699d) · [`73ca8d8`](https://github.com/hive-lord/ai-agent/commit/73ca8d8) · [`e73d954`](https://github.com/hive-lord/ai-agent/commit/e73d954) · [`bb4fa43`](https://github.com/hive-lord/ai-agent/commit/bb4fa43) · [`1be77e6`](https://github.com/hive-lord/ai-agent/commit/1be77e6)<br>
-`|`<br>
-`+--` **A loop for multi-step tasks**<br>
-`|` I refactored the CLI and built a loop that sends each tool result back to the model. It stops when the model gives a final answer, with a limit of 20 requests.<br>
-`|` [`e8e6432`](https://github.com/hive-lord/ai-agent/commit/e8e6432) · [`2c6bfbc`](https://github.com/hive-lord/ai-agent/commit/2c6bfbc) · [`dfabe55`](https://github.com/hive-lord/ai-agent/commit/dfabe55)<br>
-`|`<br>
-`+--` **The agent fixes a bug**<br>
-`|` I gave addition higher precedence than multiplication in the demo calculator. The agent restored the original precedence, so `3 * 4 + 5` went from `27` back to `17`. I reviewed its change and confirmed that all nine calculator tests passed.<br>
-`|` [`45be1af`](https://github.com/hive-lord/ai-agent/commit/45be1af) · [`d5810c6`](https://github.com/hive-lord/ai-agent/commit/d5810c6)<br>
-`|`<br>
-`+--` **Standalone agent release**<br>
-`|` The agent now runs against a project of your choice. The demo calculator and its tests are available in the linked commit history.
+```text
+o  First model request
+|  A hello-world script sends its first OpenRouter prompt.
+|
+o  File and Python tools
+|  The model can list, read, write, and run project files.
+|
+o  Agent loop
+|  Tool results go back to the model, up to 20 requests.
+|
+o  First bug fix
+|  The agent restores calculator operator precedence.
+|
+o  Standalone release
+   The agent runs in the project directory you choose.
+```
+
+### Commits behind the milestones
+
+- **First request and demo project.** [Initial script](https://github.com/hive-lord/ai-agent/commit/4f1703b), [OpenRouter request](https://github.com/hive-lord/ai-agent/commit/7aa853b), [calculator demo](https://github.com/hive-lord/ai-agent/commit/c6260ec)
+- **Tools.** [List files](https://github.com/hive-lord/ai-agent/commit/0e439fb), [read files](https://github.com/hive-lord/ai-agent/commit/4ee699d), [write files](https://github.com/hive-lord/ai-agent/commit/73ca8d8), [run Python](https://github.com/hive-lord/ai-agent/commit/e73d954), [tool schemas](https://github.com/hive-lord/ai-agent/commit/bb4fa43), [dispatcher](https://github.com/hive-lord/ai-agent/commit/1be77e6)
+- **Agent loop.** [Rewrite started](https://github.com/hive-lord/ai-agent/commit/e8e6432), [CLI refactor](https://github.com/hive-lord/ai-agent/commit/2c6bfbc), [tool-call loop](https://github.com/hive-lord/ai-agent/commit/dfabe55)
+- **Calculator bug.** I put addition ahead of multiplication, so `3 * 4 + 5` returned `27`. The agent restored the original precedence and all nine tests passed. [Introduced bug](https://github.com/hive-lord/ai-agent/commit/45be1af), [agent’s fix](https://github.com/hive-lord/ai-agent/commit/d5810c6)
+- **Standalone agent.** [Release source](https://github.com/hive-lord/ai-agent/commit/18d1289), [v0.1.0](https://github.com/hive-lord/ai-agent/releases/tag/v0.1.0)
 
 ## Run it locally
 
